@@ -36,6 +36,7 @@ const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
     title: z.string(),
+    lead: z.string().optional(),
   }),
 });
 
@@ -56,6 +57,7 @@ const members = defineCollection({
       name: z.string(),
       role: z.string(),
       order: z.number(),
+      group: z.enum(['core', 'guest']).default('core'),
       photo: z.string().optional(),
       quote: z.string().optional(),
       photoHome: z.string().optional(),

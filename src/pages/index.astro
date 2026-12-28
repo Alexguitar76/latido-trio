@@ -22,6 +22,7 @@ const latestNews = (await getCollection('news'))
 const tracks = (await getCollection('tracks')).sort((a, b) => a.data.order - b.data.order);
 
 const members = (await getCollection('members'))
+  .filter((m) => m.data.group !== 'guest')
   .slice()
   .sort((a, b) => a.data.order - b.data.order);
 
@@ -101,12 +102,12 @@ const initials = (name: string) =>
       <section class="content-section">
         <div class="section-header">
           <h2 class="section-title">Состав</h2>
-          <a href={url('/bio')} class="section-link">Весь коллектив →</a>
+          <a href={url('/band')} class="section-link">Весь коллектив →</a>
         </div>
 
         <div class="members-teaser-grid">
           {members.map((m, i) => (
-            <a class="member-teaser" href={url('/bio')}  style={`--i: ${i}`}>
+            <a class="member-teaser" href={url('/band')}  style={`--i: ${i}`}>
               {m.data.photoHome ? (
                 <img src={url(m.data.photoHome)} alt={m.data.name} loading="lazy" decoding="async" />
               ) : (

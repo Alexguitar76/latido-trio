@@ -3,14 +3,14 @@
 
 backend:
   name: github
-  repo: Bubnov-Roma/latido-trio
+  repo: Alexguitar76/latido-trio
   branch: main
   base_url: "https://wandering-boat-ce4f.kilkun.workers.dev"
 
 locale: ru
 
 media_folder: public/uploads
-public_folder: /latido-trio/uploads
+public_folder: /uploads
 
 collections:
   - name: shows
@@ -46,6 +46,7 @@ collections:
     slug: "{{slug}}"
     fields:
       - { label: "Заголовок", name: title, widget: string }
+      - { label: "Акцентный подзаголовок (крупным шрифтом)", name: lead, widget: string, required: false }
       - { label: "Текст страницы", name: body, widget: markdown }
 
   - name: news
@@ -76,8 +77,15 @@ collections:
     create: true
     fields:
       - { label: 'Имя', name: 'name', widget: 'string' }
-      - { label: 'Роль', name: 'role', widget: 'string' }
+      - { label: 'Роль / инструмент', name: 'role', widget: 'string' }
       - { label: 'Порядок', name: 'order', widget: 'number', value_type: 'int' }
+      - label: 'Секция'
+        name: 'group'
+        widget: 'select'
+        options:
+          - { label: 'Основной состав', value: 'core' }
+          - { label: 'Приглашённые артисты', value: 'guest' }
+        default: 'core'
       - { label: 'Фото', name: 'photo', widget: 'image', required: false }
       - { label: 'Текст', name: 'body', widget: 'markdown' }
       - { label: 'Цитата', name: 'quote', widget: 'string', required: false }

@@ -20,6 +20,7 @@ const tracks = allTracks.sort((a, b) => a.data.order - b.data.order);
 const nav = [
   { href: base, label: 'Главная' },
   { href: url('/bio'), label: 'О нас' },
+  { href: url('/band'), label: 'Состав' },
   { href: url('/shows'), label: 'Концерты' },
   { href: url('/media'), label: 'Медиа' },
   { href: url('/news'), label: 'Новости' },
@@ -74,11 +75,16 @@ const isActive = (href: string) =>
         </div>
       </div>
     </header>
+    <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
     <nav class="nav-panel" id="nav-panel" aria-label="Основная навигация">
-      {nav.map((item) => (
-        <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>{item.label}</a>
-      ))}
-      <div class="nav-panel-footer">…</div>
+      <div class="nav-panel-links">
+        {nav.map((item) => (
+          <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>{item.label}</a>
+        ))}
+      </div>
+      <div class="nav-panel-footer">
+        <a href={url('/contacts')} class="btn nav-cta">Пригласить нас</a>
+      </div>
     </nav>
 
 
