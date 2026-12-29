@@ -1,5 +1,6 @@
 ---
-import { getEntry, render } from 'astro:content';
+import fs from 'node:fs';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 
 const _base = import.meta.env.BASE_URL;
@@ -7,23 +8,268 @@ const base = _base.endsWith('/') ? _base : _base + '/';
 const url = (p: string) => (p.startsWith('/') ? base + p.slice(1) : p);
 
 const media = await getEntry('pages', 'media');
-if (!media) {
-  return Astro.redirect(url('/404')); 
+const title = media?.data.title ?? 'Медиа';
+const lead =
+  media?.data.lead ??
+  'Концертные записи, клипы и фотосессии Latido Trio. Живые эмоции, энергия акустических гитар и ритм кахона.';
+
+const tracks = (await getCollection('tracks')).sort((a, b) => a.data.order - b.data.order);
+
+const videos = (await getCollection('videos')).sort((a, b) => {
+  if (a.data.order !== b.data.order) return a.data.order - b.data.order;
+  const da = a.data.date?.valueOf() ?? 0;
+  const db = b.data.date?.valueOf() ?? 0;
+  return db - da;
+});
+
+const albums = (await getCollection('albums')).sort((a, b) => {
+  const da = a.data.date?.valueOf() ?? 0;
+  const db = b.data.date?.valueOf() ?? 0;
+  return db - da;
+});
+
+const heroVars: string[] = [];
+const addHeroImage = (varName: string, file: string) => {
+  if (fs.existsSync(`public/uploads/img/${file}`)) {
+    heroVars.push(`--${varName}: url('${base}uploads/img/${file}')`);
+  }
+};
+if (fs.existsSync('public/uploads/img/media.jpg')) {
+  addHeroImage('hero-image', 'media.jpg');
+} else {
+  addHeroImage('hero-image', 'hero.jpg');
 }
-const { Content } = await render(media);
+if (fs.existsSync('public/uploads/img/media-light.jpg')) {
+  addHeroImage('hero-image-light', 'media-light.jpg');
+}
+if (fs.existsSync('public/uploads/img/media-mobile.jpg')) {
+  addHeroImage('hero-image-mobile', 'media-mobile.jpg');
+}
+const heroStyle = [...heroVars, '--hero-image-position: center'].join('; ');
+
+const albumsPayload = albums.map((album) => ({
+  id: album.id,
+  title: album.data.title,
+  photos: album.data.photos.map((p) => url(p.image)),
+}));
 ---
 
-<Base title="Медиа">
-  <div class="container">
-    <h1 class="page-title">{media.data.title}</h1>
-  <div class="prose">
-    <Content />
+<Base title={`${title} — Latido Trio`}>
+  <section class="hero" style={heroStyle}>
+    <div class="hero-content">
+      <h1>{title}</h1>
+      <p class="media-hero-lead">{lead}</p>
+    </div>
+  </section>
+
+  <div class="container media-container">
+    <section id="audio" class="media-section">
+      <div class="section-header">
+        <h2 class="section-title">Композиции</h2>
+      </div>
+
+      {tracks.length === 0 ? (
+        <div class="empty-card">
+          <p>Треки появятся здесь. Добавляйте их через панель управления.</p>
+        </div>
+      ) : (
+        <div class="tracks-grid">
+          {tracks.map((t, i) => (
+            <div class="track-card card">
+              <button class="track-play-btn" data-play-track={i} aria-label={'Слушать: ' + t.data.title}>
+                <svg class="ic-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display:none">
+                  <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+                </svg>
+              </button>
+              <div class="track-card-info">
+                <span class="track-number">{(i + 1).toString().padStart(2, '0')}</span>
+                <span class="track-title">{t.data.title}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <section id="video" class="media-section">
+      <div class="section-header">
+        <h2 class="section-title">Видео</h2>
+      </div>
+
+      {videos.length === 0 ? (
+        <div class="empty-card">
+          <p>Скоро здесь появятся записи концертов и клипы из YouTube и VK Видео.</p>
+        </div>
+      ) : (
+        <div class="videos-grid">
+          {videos.map((v) => {
+            const cleanEmbedUrl = v.data.embedUrl.trim().replace(/^<|>$/g, '');
+            return (
+              <article class="video-card card">
+                <div class="video-frame">
+                  <iframe
+                    src={cleanEmbedUrl}
+                    title={v.data.title}
+                    width="100%"
+                    height="100%"
+                    loading="lazy"
+                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                    allowfullscreen
+                  />
+                </div>
+                <div class="video-info">
+                  <div class="video-meta">
+                    <span class="badge">{v.data.provider === 'vk' ? 'VK Видео' : 'YouTube'}</span>
+                    {v.data.date && (
+                      <time datetime={v.data.date.toISOString()}>
+                        {v.data.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </time>
+                    )}
+                  </div>
+                  <h3>{v.data.title}</h3>
+                  {v.data.description && <p class="video-desc">{v.data.description}</p>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+
+    <section id="photos" class="media-section">
+      <div class="section-header">
+        <h2 class="section-title">Фотоальбомы</h2>
+      </div>
+
+      {albums.length === 0 ? (
+        <div class="empty-card">
+          <p>Фотоальбомы с концертов и фотосессий появятся здесь.</p>
+        </div>
+      ) : (
+        <div class="albums-grid">
+          {albums.map((album, idx) => {
+            const coverSrc = album.data.cover || album.data.photos[0]?.image;
+            const count = album.data.photos.length;
+            return (
+              <button
+                type="button"
+                class="album-card card"
+                data-open-album={idx}
+                aria-label={`Открыть альбом: ${album.data.title}`}
+              >
+                <div class="album-cover-wrap">
+                  {coverSrc && <img src={url(coverSrc)} alt={album.data.title} loading="lazy" decoding="async" />}
+                  {count > 0 && <span class="album-count">{count} фото</span>}
+                </div>
+                <div class="album-info">
+                  {album.data.date && (
+                    <time datetime={album.data.date.toISOString()}>
+                      {album.data.date.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
+                    </time>
+                  )}
+                  <h3>{album.data.title}</h3>
+                  {album.data.description && <p>{album.data.description}</p>}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
   </div>
 
-  <h2 class="section-title" style="font-size:1.2rem">Треки</h2>
-  <audio controls preload="none" style="width:100%; margin-bottom:1rem;">
-    <source src={url("/audio/La_Barrosa.mp3")} type="audio/mpeg" />
-  </audio>
-  </div>
+  <dialog class="lightbox-dialog" id="album-lightbox" aria-label="Просмотр фотоальбома">
+    <button type="button" class="lightbox-close" id="lb-close" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-nav lightbox-prev" id="lb-prev" aria-label="Предыдущее фото">‹</button>
+      <img class="lightbox-img" id="lb-img" src="" alt="" />
+      <button type="button" class="lightbox-nav lightbox-next" id="lb-next" aria-label="Следующее фото">›</button>
+    </div>
+
+    <div class="lightbox-footer">
+      <span class="lightbox-title" id="lb-title"></span>
+      <span class="lightbox-sep" aria-hidden="true">·</span>
+      <span class="lightbox-counter" id="lb-counter"></span>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="albums-data" set:html={JSON.stringify(albumsPayload)}></script>
+
+  <script>
+    interface AlbumItem {
+      id: string;
+      title: string;
+      photos: string[];
+    }
+
+    function initMediaLightbox() {
+      const dataEl = document.getElementById('albums-data');
+      const dialog = document.getElementById('album-lightbox') as HTMLDialogElement | null;
+      if (!dataEl || !dialog) return;
+
+      const albums: AlbumItem[] = JSON.parse(dataEl.textContent || '[]');
+      const titleEl = document.getElementById('lb-title');
+      const counterEl = document.getElementById('lb-counter');
+      const imgEl = document.getElementById('lb-img') as HTMLImageElement | null;
+      const prevBtn = document.getElementById('lb-prev') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('lb-next') as HTMLButtonElement | null;
+      const closeBtn = document.getElementById('lb-close');
+
+      let currentAlbum: AlbumItem | null = null;
+      let currentIndex = 0;
+
+      const renderSlide = () => {
+        if (!currentAlbum || currentAlbum.photos.length === 0 || !imgEl) return;
+        imgEl.src = currentAlbum.photos[currentIndex];
+        imgEl.alt = currentAlbum.title;
+        if (titleEl) titleEl.textContent = currentAlbum.title;
+        if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${currentAlbum.photos.length}`;
+        const single = currentAlbum.photos.length <= 1;
+        if (prevBtn) prevBtn.style.display = single ? 'none' : '';
+        if (nextBtn) nextBtn.style.display = single ? 'none' : '';
+      };
+
+      const step = (delta: number) => {
+        if (!currentAlbum || currentAlbum.photos.length <= 1) return;
+        currentIndex = (currentIndex + delta + currentAlbum.photos.length) % currentAlbum.photos.length;
+        renderSlide();
+      };
+
+      document.querySelectorAll('[data-open-album]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number((btn as HTMLElement).dataset.openAlbum);
+          const album = albums[idx];
+          if (!album || album.photos.length === 0) return;
+          currentAlbum = album;
+          currentIndex = 0;
+          renderSlide();
+          dialog.showModal();
+        });
+      });
+
+      prevBtn?.addEventListener('click', () => step(-1));
+      nextBtn?.addEventListener('click', () => step(1));
+      closeBtn?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || e.target === dialog.querySelector('.lightbox-stage')) {
+          dialog.close();
+        }
+      });
+      dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+      });
+    }
+
+    initMediaLightbox();
+    document.addEventListener('astro:page-load', initMediaLightbox);
+  </script>
 </Base>
-

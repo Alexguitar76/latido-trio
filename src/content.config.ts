@@ -82,5 +82,35 @@ const contacts = defineCollection({
   }),
 });
 
-export const collections = { shows, pages, news, tracks, members, contacts };
+const videos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/videos' }),
+  schema: z.object({
+    title: z.string(),
+    embedUrl: z.string(),
+    provider: z.enum(['youtube', 'vk']).default('youtube'),
+    date: z.coerce.date().optional(),
+    order: z.number().default(0),
+    description: z.string().optional(),
+  }),
+});
+
+const albums = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/albums' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date().optional(),
+    cover: z.string().optional(),
+    description: z.string().optional(),
+    photos: z
+      .array(
+        z.object({
+          image: z.string(),
+          caption: z.string().optional(),
+        })
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { shows, pages, news, tracks, members, contacts, videos, albums };
 

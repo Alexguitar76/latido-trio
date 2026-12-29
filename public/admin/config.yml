@@ -120,3 +120,41 @@ collections:
       - { label: "Порядок", name: order, widget: number, value_type: int }
       - { label: "Аудиофайл", name: audioFile, widget: string }
       - { label: "Обложка", name: cover, widget: object, required: false, fields: [{label: "Src", name: src, widget: string}]}
+
+  - name: videos
+    label: 🎬 Видео
+    folder: src/content/videos
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    sortable_fields: [order, date]
+    fields:
+      - { label: "Название", name: title, widget: string }
+      - { label: "Embed-ссылка (из кнопки «Поделиться» → «Встроить»)", name: embedUrl, widget: string }
+      - label: "Площадка"
+        name: provider
+        widget: select
+        options:
+          - { label: "YouTube", value: youtube }
+          - { label: "VK Видео", value: vk }
+        default: youtube
+      - { label: "Порядок", name: order, widget: number, value_type: int, default: 0, required: false }
+      - { label: "Дата", name: date, widget: datetime, required: false }
+      - { label: "Короткое описание", name: description, widget: text, required: false }
+
+  - name: albums
+    label: 📸 Фотоальбомы
+    folder: src/content/albums
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    sortable_fields: [date]
+    fields:
+      - { label: "Название альбома", name: title, widget: string }
+      - { label: "Дата", name: date, widget: datetime, required: false }
+      - { label: "Обложка альбома", name: cover, widget: image, required: false }
+      - { label: "Короткое описание", name: description, widget: text, required: false }
+      - label: "Фотографии"
+        name: photos
+        widget: list
+        fields:
+          - { label: "Фото", name: image, widget: image }
+          - { label: "Подпись", name: caption, widget: string, required: false }
