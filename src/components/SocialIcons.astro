@@ -1,0 +1,140 @@
+---
+import { getEntry } from 'astro:content';
+
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 40, class: className = '' } = Astro.props;
+
+const contacts = await getEntry('contacts', 'contacts');
+const c = contacts?.data;
+
+const items = [
+  {
+    name: 'ВКонтакте',
+    href: c?.vkUrl?.trim(),
+    cls: 'social-vk',
+  },
+  {
+    name: 'Telegram',
+    href: c?.telegramUrl?.trim(),
+    cls: 'social-tg',
+  },
+  {
+    name: 'MAX',
+    href: c?.maxUrl?.trim(),
+    cls: 'social-max',
+  },
+].filter((item): item is { name: string; href: string; cls: string } => Boolean(item.href));
+---
+
+{items.length > 0 && (
+  <div class:list={['social-icons', className]} style={`--social-size: ${size}px`}>
+    {items.map((item) => (
+      <a
+        href={item.href}
+        class:list={['social-icon-link', item.cls]}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={item.name}
+        title={item.name}
+      >
+        {item.cls === 'social-vk' && (
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.587-1.496c.596-.19 1.362 1.26 2.174 1.816.614.421 1.08.329 1.08.329l2.17-.03s1.135-.07.597-.964c-.044-.073-.314-.661-1.618-1.869-1.366-1.265-1.183-1.06.462-3.25.999-1.332 1.399-2.145 1.274-2.493-.12-.332-.855-.244-.855-.244l-2.443.015s-.181-.025-.316.056c-.131.079-.216.263-.216.263s-.387 1.031-.903 1.908c-1.088 1.849-1.523 1.947-1.701 1.832-.413-.268-.31-1.075-.31-1.648 0-1.792.272-2.54-.529-2.733-.266-.064-.461-.107-1.14-.114-.872-.009-1.609.003-2.027.207-.278.136-.492.439-.361.456.161.021.527.099.721.363.25.341.241 1.107.241 1.107s.144 2.11-.335 2.371c-.329.18-.779-.187-1.747-1.865-.496-.859-.871-1.809-.871-1.809s-.072-.177-.201-.272c-.157-.115-.376-.151-.376-.151l-2.321.015s-.349.01-.477.162c-.114.135-.009.414-.009.414s1.816 4.252 3.873 6.394c1.886 1.964 4.027 1.835 4.027 1.835h.971z"
+            />
+          </svg>
+        )}
+        {item.cls === 'social-tg' && (
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M19.94 4.74c.28-.12.56.12.48.42l-2.66 13.02c-.18.88-.73 1.1-1.48.68l-4.08-3.01-1.97 1.9c-.22.22-.4.4-.82.4l.29-4.16 7.57-6.84c.33-.29-.07-.45-.51-.16l-9.36 5.9-4.03-1.26c-.88-.27-.9-.88.18-1.3l15.79-6.09z"
+            />
+          </svg>
+        )}
+        {item.cls === 'social-max' && (
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12.2 4.8c4.15 0 7.3 3.05 7.3 7.05 0 4.02-3.15 7.1-7.25 7.1-1.2 0-2.32-.26-3.28-.72-.48-.23-.88-.28-1.35.02l-1.95 1.18.42-2.28c.1-.54-.04-.96-.36-1.44-.74-1.12-1.13-2.44-1.13-3.86 0-4 3.05-7.05 6.6-7.05z"
+            />
+          </svg>
+        )}
+      </a>
+    ))}
+  </div>
+)}
+
+<style>
+  .social-icons {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .social-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--social-size, 40px);
+    height: var(--social-size, 40px);
+    border-radius: 50%;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--bg) 74%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    transition:
+      transform var(--dur-short) var(--ease),
+      background var(--dur-short) var(--ease),
+      color var(--dur-short) var(--ease),
+      border-color var(--dur-short) var(--ease),
+      box-shadow var(--dur-short) var(--ease);
+  }
+
+  .social-icon-link:hover {
+    transform: translateY(-2px);
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+
+  .social-icon-link:active {
+    transform: scale(0.96);
+  }
+
+  .social-icon-link svg {
+    width: 56%;
+    height: 56%;
+    display: block;
+  }
+
+  .social-vk svg {
+    width: 72%;
+    height: 72%;
+  }
+
+  .social-tg svg {
+    width: 54%;
+    height: 54%;
+    transform: translateX(-1px);
+  }
+
+  .social-max svg {
+    width: 64%;
+    height: 64%;
+  }
+</style>

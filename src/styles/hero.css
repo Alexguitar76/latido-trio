@@ -40,12 +40,17 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(1.3rem, 4vw, 2rem);
-  text-shadow: 0 -5px 18px color-mix(in srgb, var(--bg) 100%, transparent);
+  text-shadow:
+    0 0 12px color-mix(in srgb, var(--bg) 95%, transparent),
+    0 1px 22px color-mix(in srgb, var(--bg) 85%, transparent);
 }
 .hero-content {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: flex;
-  padding-top: 3rem;
+  padding: 1.75rem 2.5rem;
+  margin-top: 2.5rem;
   flex-direction: column;
   align-items: var(--hero-align, center);
   text-align: var(--hero-text, center);
@@ -55,16 +60,16 @@
 .hero-content::before {
   content: '';
   position: absolute;
-  inset: -20px;
+  inset: -28px -56px;
   z-index: -1;
   background: radial-gradient(
     ellipse at center,
-    color-mix(in srgb, var(--surface-container) 95%, transparent) 0%,
-    color-mix(in srgb, var(--surface-container) 85%, transparent) 50%,
-    color-mix(in srgb, var(--surface-container) 30%, transparent) 70%,
-    transparent 80%
+    color-mix(in srgb, var(--bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 44%,
+    color-mix(in srgb, var(--bg) 26%, transparent) 70%,
+    transparent 84%
   );
-  filter: blur(95px);
+  filter: blur(26px);
   pointer-events: none;
 }
 .hero-subtitle {
@@ -74,19 +79,26 @@
   margin: 0 auto;
 }
 .hero-actions {
-  display: flex; 
-  gap: 1rem; 
-  flex-wrap: wrap; 
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
   margin-top: 2rem;
   justify-content: center;
 }
-.hero .socials { display: flex; gap: 1.1rem; }
-.hero .socials a {
-  display: inline-flex; width: 44px; height: 44px; border-radius: 50%;
-  align-items: center; justify-content: center; color: var(--on-surface);
-  transition: background var(--dur-short) var(--ease), color var(--dur-short) var(--ease);
+.hero .btn-outline {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
 }
-.hero .socials a:hover { background: var(--primary-container); color: var(--on-primary-container); }
+.hero .btn-outline:hover {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-color: var(--primary);
+}
+.hero .hero-socials {
+  margin-top: 1.15rem;
+  justify-content: center;
+}
 
 /* --- Выбор картинки: тема × вьюпорт. Порядок важен! --- */
 /* светлая тема (все экраны) */

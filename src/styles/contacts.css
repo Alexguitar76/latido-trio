@@ -72,23 +72,7 @@
 .contacts-doc-btn svg { flex-shrink: 0; }
 
 .contacts-socials {
-  display: flex;
-  gap: 1.6rem;
-  flex-wrap: wrap;
   margin-top: 2.6rem;
-}
-.contacts-socials a {
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--on-surface-variant);
-  border-bottom: 1px solid transparent;
-  transition: color var(--dur-short) var(--ease), border-color var(--dur-short) var(--ease);
-}
-.contacts-socials a:hover {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
 }
 
 .contacts-photo { 

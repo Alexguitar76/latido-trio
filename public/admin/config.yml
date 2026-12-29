@@ -107,6 +107,9 @@ collections:
           - { label: "Пресс-кит (ссылка)", name: pressKitUrl, widget: string, required: false }
           - { label: "Коммерческое предложение (ссылка)", name: offerUrl, widget: string, required: false }
           - { label: "Фото справа", name: photo, widget: image, required: false }
+          - { label: "Ссылка ВКонтакте", name: vkUrl, widget: string, required: false }
+          - { label: "Ссылка Telegram", name: telegramUrl, widget: string, required: false }
+          - { label: "Ссылка MAX", name: maxUrl, widget: string, required: false }
 
   - name: tracks
     label: 🎵 Треки

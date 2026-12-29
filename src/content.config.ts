@@ -76,6 +76,9 @@ const contacts = defineCollection({
     pressKitUrl: z.string().optional(),
     offerUrl: z.string().optional(),
     photo: z.string().optional(),
+    vkUrl: z.string().optional(),
+    telegramUrl: z.string().optional(),
+    maxUrl: z.string().optional(),
   }),
 });
 

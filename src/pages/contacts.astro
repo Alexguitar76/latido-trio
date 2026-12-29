@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import SocialIcons from '../components/SocialIcons.astro';
 
 
 const _base = import.meta.env.BASE_URL;
@@ -63,12 +64,7 @@ const docs = [
           </div>
         )}
 
-        <div class="contacts-socials">
-          <a href="#" rel="noopener">VK</a>
-          <a href="#" rel="noopener">Telegram</a>
-          <a href="#" rel="noopener">YouTube</a>
-          <a href="#" rel="noopener">Spotify</a>
-        </div>
+        <SocialIcons size={40} class="contacts-socials" />
       </div>
 
       <div class="contacts-photo">
